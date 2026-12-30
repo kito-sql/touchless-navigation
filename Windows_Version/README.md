@@ -76,10 +76,10 @@ python overlay.py
 
 | File | Description |
 | :--- | :--- |
-| [`gesture_engine.py`](file:///C:/Users/kito/python-v1/Windows_Version/gesture_engine.py) | Main background gesture tracking engine, MediaPipe integration, OneEuro filtering, and unified `qasync` application runner. |
-| [`overlay.py`](file:///C:/Users/kito/python-v1/Windows_Version/overlay.py) | Transparent PyQt5 window that renders the 21-landmark hand skeleton and dwell progress indicator. |
+| [`gesture_engine.py`](gesture_engine.py) | Main background gesture tracking engine, MediaPipe integration, OneEuro filtering, and unified `qasync` application runner. |
+| [`overlay.py`](overlay.py) | Transparent PyQt5 window that renders the 21-landmark hand skeleton and dwell progress indicator. |
 | `hand_landmarker.task` | Pre-configured MediaPipe 3D Hand Landmarker model file. |
-| [`requirements.txt`](file:///C:/Users/kito/python-v1/Windows_Version/requirements.txt) | Python dependencies required for Windows setup. |
+| [`requirements.txt`](requirements.txt) | Python dependencies required for Windows setup. |
 
 ---
 
