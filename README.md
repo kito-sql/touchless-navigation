@@ -1,49 +1,43 @@
-# Touchless Gesture Tracking & Overlay System
+# Touchless Navigation
 
-Real-time 21-landmark hand gesture tracking and visual feedback overlay system engineered for interactive kiosks and desktop applications on **Raspberry Pi (Linux)** and **Windows**.
+Control a kiosk or desktop with your hand and a webcam. The app tracks 21 hand landmarks in real time, moves the cursor with your finger, and clicks when you hold still.
 
----
+It runs on **Raspberry Pi / Linux** and **Windows 10/11**.
 
-## 📐 Project Architecture & Directory Layout
+## Contents
 
-This repository contains multi-platform implementations tailored for Linux/Raspberry Pi hardware and Windows desktop environments:
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Quick start](#quick-start)
+- [Project structure](#project-structure)
+- [Documentation](#documentation)
+- [Related repositories](#related-repositories)
 
+## Features
+
+- **Hand tracking:** 21 landmarks through the MediaPipe Tasks API (`HandLandmarker`).
+- **Dwell-to-click:** hold the cursor over a target to click, with a cooldown and ghost-click protection.
+- **Smooth cursor:** One Euro filtering reduces hand tremor and tracking jitter.
+- **Visual feedback:** a transparent, click-through PyQt5 overlay shows the hand skeleton and dwell progress.
+- **WebSocket stream:** gesture data is broadcast as JSON on `ws://localhost:8765`, so other apps can use it.
+
+## How it works
+
+```mermaid
+graph LR
+    A[Webcam] --> B[gesture_engine.py]
+    B --> C[Cursor and clicks]
+    B -- "JSON over WebSocket" --> D[overlay.py]
+    D --> E[On-screen hand skeleton]
 ```
-python-v1/
-├── Raspberrypi/           # Linux & Raspberry Pi kiosk implementation
-│   ├── gesture_engine.py  # Headless hand-tracking engine & WebSocket server
-│   ├── overlay.py         # Transparent PyQt5 overlay client
-│   ├── setup_pi.sh        # System setup & environment provisioning script
-│   ├── install.sh         # Dependencies installation script
-│   ├── install_services.sh# Systemd service creation for kiosk deployment
-│   ├── restart.sh         # Kiosk service restarter script
-│   ├── system_architecture_report.md  # Detailed technical report & parameter reference
-│   └── README.md          # Raspberry Pi documentation
-│
-└── Windows_Version/       # Windows 10/11 desktop implementation
-    ├── gesture_engine.py  # High-DPI aware tracking engine & unified runner
-    ├── overlay.py         # Transparent PyQt5 skeleton & dwell UI
-    ├── hand_landmarker.task # MediaPipe Tasks 3D hand landmarker model
-    ├── requirements.txt   # Windows Python dependencies
-    └── README.md          # Windows documentation
-```
 
----
+On Raspberry Pi, the engine and overlay run as two processes. On Windows, `gesture_engine.py` runs both.
 
-## 🌟 Core System Capabilities
+## Quick start
 
-- **Real-Time 21-Landmark Hand Tracking**: Uses MediaPipe Tasks API (`HandLandmarker`) for low-latency 3D hand tracking.
-- **Dwell-to-Click State Machine**: Triggers system click events when holding position over interactive UI elements for a set duration, with built-in cooldown and ghost-click protection.
-- **OneEuro Cursor Filtering**: Removes hand micro-tremors and tracking jitter without introduces phase lag.
-- **Transparent Visual Feedback**: Click-through PyQt5 overlay displaying real-time hand skeleton and dwell progress arc.
-- **WebSocket Streaming**: Asynchronous JSON event broadcast (`ws://localhost:8765`) enabling decoupled multi-process architecture.
+You need Python 3.8 or newer and a webcam. The Raspberry Pi version downloads the hand model (about 6 MB) on first run.
 
----
-
-## 🖥️ Platform Quick Start
-
-### 1. Raspberry Pi / Linux Setup
-For Raspberry Pi OS, Linux X11, or Wayland setups:
+### Raspberry Pi / Linux
 
 ```bash
 cd Raspberrypi
@@ -52,10 +46,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python gesture_engine.py
 ```
-> For complete deployment details and systemd kiosk service installation, see [`Raspberrypi/README.md`](file:///C:/Users/kito/python-v1/Raspberrypi/README.md) and [`Raspberrypi/system_architecture_report.md`](file:///C:/Users/kito/python-v1/Raspberrypi/system_architecture_report.md).
 
-### 2. Windows Setup
-For Windows 10 / 11 desktop environments:
+Then start the overlay in a second terminal, from the same folder:
+
+```bash
+source .venv/bin/activate
+python overlay.py
+```
+
+### Windows
 
 ```powershell
 cd Windows_Version
@@ -64,5 +63,33 @@ python -m venv .venv
 pip install -r requirements.txt
 python gesture_engine.py
 ```
-> For Windows High-DPI details and Win32 native mouse fallback configuration, see [`Windows_Version/README.md`](file:///C:/Users/kito/python-v1/Windows_Version/README.md).
 
+## Project structure
+
+```text
+.
+├── Raspberrypi/                       # Raspberry Pi and Linux version
+│   ├── gesture_engine.py              # Hand tracking and WebSocket server
+│   ├── overlay.py                     # Transparent PyQt5 overlay
+│   ├── setup_pi.sh                    # System and environment setup
+│   ├── install.sh                     # Dependency installer
+│   ├── install_services.sh            # systemd services for kiosk use
+│   ├── restart.sh                     # Restarts the kiosk services
+│   └── system_architecture_report.md  # Design and parameter reference
+└── Windows_Version/                   # Windows 10/11 version
+    ├── gesture_engine.py              # Tracking engine and app runner
+    ├── overlay.py                     # Transparent PyQt5 overlay
+    └── hand_landmarker.task           # MediaPipe hand model
+```
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [Raspberry Pi guide](Raspberrypi/README.md) | Requirements, installation and configuration |
+| [Windows guide](Windows_Version/README.md) | High-DPI support, mouse input and tuning |
+| [Architecture report](Raspberrypi/system_architecture_report.md) | Algorithms, design and default values |
+
+## Related repositories
+
+- [Hand-Gesture-Recognition](https://github.com/kito-sql/Hand-Gesture-Recognition) and [Exp_Py](https://github.com/kito-sql/Exp_Py): earlier versions, kept for reference.
